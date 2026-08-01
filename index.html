@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gratitude App — St Aloysius Institutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper: #f4efe1;
+    --card: #fffdf8;
+    --ink: #24324a;
+    --ink-soft: #56637c;
+    --line: #d8cfb8;
+    --stamp: #a8433a;
+    --gold: #b8892b;
+    --success: #3b6e4e;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--paper);
+    background-image: radial-gradient(circle at 1px 1px, rgba(36,50,74,0.05) 1px, transparent 0);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font-family: 'Public Sans', sans-serif;
+    min-height: 100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding: 32px 16px 64px;
+  }
+  .wrap{ width:100%; max-width: 600px; }
+
+  /* ---- Header ---- */
+  header{
+    display:flex;
+    align-items:center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .seal{ width:60px; height:60px; flex:none; }
+  .seal .ring{ fill:none; stroke: var(--stamp); stroke-width: 2; }
+  .seal .ring2{ fill:none; stroke: var(--gold); stroke-width: 1; stroke-dasharray: 1.5 2.5; }
+  .seal text{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 20px;
+    fill: var(--stamp);
+  }
+  header h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 24px;
+    margin: 0 0 2px;
+    letter-spacing: -0.01em;
+  }
+  header .subtitle{
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+  }
+
+  /* ---- Banner ---- */
+  .banner{
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-size: 13.5px;
+    font-weight: 500;
+    margin-bottom: 14px;
+    display:none;
+    align-items:center;
+    gap: 8px;
+    border: 1px solid transparent;
+  }
+  .banner.show{ display:flex; }
+  .banner.error{ background: #fbe9e7; color: var(--stamp); border-color: #eec9c4; }
+  .banner.success{ background: #e8f2ea; color: var(--success); border-color: #c9e0cd; }
+  .banner.duplicate{ background: #fdf3e0; color: var(--gold); border-color: #f0dfb8; }
+
+  /* ---- Recent messages ---- */
+  section.recent{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 2px rgba(36,50,74,0.04), 0 12px 28px -18px rgba(36,50,74,0.2);
+  }
+  .recent h2{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 0 0 14px;
+  }
+  .msg-row{
+    display:flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px dashed var(--line);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .msg-row:first-of-type{ border-top: none; }
+  .msg-num{
+    font-family:'Fraunces', serif;
+    font-style: italic;
+    color: var(--gold);
+    flex: none;
+    width: 20px;
+  }
+  .msg-body .msg-teacher{
+    font-weight: 600;
+    color: var(--ink);
+    margin-right: 4px;
+  }
+  .msg-text{ color: var(--ink-soft); }
+  .read-more{
+    color: var(--stamp);
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-left: 4px;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+  }
+  .recent-empty, .recent-loading{
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    font-style: italic;
+    padding: 8px 0;
+  }
+
+  /* ---- Form ---- */
+  .card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 28px 24px 24px;
+    box-shadow: 0 1px 2px rgba(36,50,74,0.04), 0 12px 28px -18px rgba(36,50,74,0.25);
+  }
+  .field{ margin-bottom: 18px; }
+  .field label{
+    display:flex;
+    align-items:baseline;
+    gap:4px;
+    font-size: 12.5px;
+    font-weight:600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 7px;
+  }
+  .req{ color: var(--stamp); font-weight:700; }
+  .row3{ display:grid; grid-template-columns: 1fr 1fr 0.7fr; gap: 14px; }
+  .row2{ display:grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+  @media (max-width: 480px){
+    .row3{ grid-template-columns: 1fr; }
+    .row2{ grid-template-columns: 1fr; }
+  }
+  select, input[type=text], input[type=email], textarea{
+    width:100%;
+    font-family:'Public Sans', sans-serif;
+    font-size: 14.5px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  select{
+    appearance:none; -webkit-appearance:none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5.5 7.5l4.5 4.5 4.5-4.5' stroke='%2356637c' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 34px;
+  }
+  select:disabled{ background-color:#f5f4ef; color:#9aa3b3; cursor:not-allowed; }
+  select:focus, input:focus, textarea:focus{
+    border-color: var(--stamp);
+    box-shadow: 0 0 0 3px rgba(168,67,58,0.12);
+  }
+  textarea{ resize: vertical; min-height: 96px; line-height:1.45; }
+  .hint-row{
+    display:flex; justify-content: space-between;
+    font-size: 11.5px; color: var(--ink-soft);
+    margin-top: 5px; font-family:'IBM Plex Mono', monospace;
+  }
+  .from-label{
+    font-size: 12.5px; color: var(--ink-soft);
+    font-family:'Fraunces', serif; font-style: italic; margin-bottom: 8px;
+  }
+  button.submit{
+    width:100%;
+    background: var(--ink); color: var(--card);
+    border: none; border-radius: 8px;
+    padding: 13px 18px; font-size: 15px; font-weight: 600;
+    font-family:'Public Sans', sans-serif;
+    cursor: pointer; margin-top: 4px;
+    transition: transform 0.12s, background 0.15s;
+  }
+  button.submit:hover{ background:#1a2537; }
+  button.submit:active{ transform: scale(0.99); }
+  button.submit:disabled{ opacity:0.6; cursor: default; }
+
+  footer{
+    max-width: 520px; text-align:center; font-size: 12px;
+    color: var(--ink-soft); margin-top: 22px; font-family:'IBM Plex Mono', monospace;
+  }
+
+  @keyframes stamp-hit{
+    0%{ transform: scale(1) rotate(0deg); }
+    35%{ transform: scale(1.16) rotate(-7deg); }
+    60%{ transform: scale(0.96) rotate(3deg); }
+    100%{ transform: scale(1) rotate(0deg); }
+  }
+  .stamped .seal{ animation: stamp-hit 0.5s ease; }
+  @media (prefers-reduced-motion: reduce){
+    .stamped .seal{ animation:none; }
+    button.submit{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header id="header">
+    <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
+      <circle class="ring" cx="50" cy="50" r="46" />
+      <circle class="ring2" cx="50" cy="50" r="38" />
+      <text x="50" y="58" text-anchor="middle">GA</text>
+    </svg>
+    <div>
+      <h1>Gratitude App</h1>
+      <div class="subtitle">St Aloysius Institutions</div>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" role="alert" aria-live="assertive"></div>
+
+  <section class="recent">
+    <h2>Recent Messages</h2>
+    <div id="recentList">
+      <div class="recent-loading">Loading recent notes of thanks…</div>
+    </div>
+  </section>
+
+  <form class="card" id="gratitudeForm" novalidate>
+
+    <div class="field">
+      <label for="institute">Institute <span class="req">*</span></label>
+      <select id="institute" required>
+        <option value="" selected>Choose your institute…</option>
+      </select>
+    </div>
+
+    <div class="row3">
+      <div class="field">
+        <label for="course">Course</label>
+        <select id="course" disabled>
+          <option value="ANY" selected>All</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="subject">Subject</label>
+        <select id="subject" disabled>
+          <option value="ANY" selected>All</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="year">Year</label>
+        <select id="year">
+          <option value="ANY" selected>Any</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="teacher">Teacher <span class="req">*</span></label>
+      <select id="teacher" required disabled>
+        <option value="" selected>Select an institute first…</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="message">Message <span class="req">*</span></label>
+      <textarea id="message" maxlength="400" placeholder="Write a short note of thanks (5–50 words)…"></textarea>
+      <div class="hint-row">
+        <span id="wordCount">0 words</span>
+        <span>5–50 words</span>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <div class="from-label">From</div>
+        <label for="name">Your Name <span class="req">*</span></label>
+        <input type="text" id="name" maxlength="60" placeholder="Full name" />
+      </div>
+      <div class="field">
+        <div class="from-label">&nbsp;</div>
+        <label for="email">Your Email <span class="req">*</span></label>
+        <input type="email" id="email" placeholder="you@example.com" />
+      </div>
+    </div>
+
+    <button type="submit" class="submit" id="submitBtn">Send Thank-You Note</button>
+  </form>
+
+  <footer>Delivered straight to the teacher's message board — no account needed.</footer>
+</div>
+
+<script>
+  // ---- CONFIGURATION -------------------------------------------------------
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz9CUqzVretyGZmEZAu8emBpwyJvX48j79IUx1J4dw1L-BxoweFvtVm0-QxRCS_Tu1m/exec";
+  // ---------------------------------------------------------------------------
+
+  const state = { rows: [] }; // {institute, course, subject, startYear, endYear, teacher, isWildcardSubject}
+
+  const el = {
+    institute: document.getElementById('institute'),
+    course: document.getElementById('course'),
+    subject: document.getElementById('subject'),
+    year: document.getElementById('year'),
+    teacher: document.getElementById('teacher'),
+    message: document.getElementById('message'),
+    name: document.getElementById('name'),
+    email: document.getElementById('email'),
+    form: document.getElementById('gratitudeForm'),
+    banner: document.getElementById('banner'),
+    submitBtn: document.getElementById('submitBtn'),
+    wordCount: document.getElementById('wordCount'),
+    header: document.getElementById('header'),
+    recentList: document.getElementById('recentList'),
+  };
+
+  function uniqueSorted(arr){
+    return Array.from(new Set(arr.filter(Boolean))).sort((a,b)=>a.localeCompare(b));
+  }
+
+  function fillSelect(select, values, placeholder){
+    const current = select.value;
+    select.innerHTML = '';
+    if (placeholder !== undefined){
+      const opt = document.createElement('option');
+      opt.value = placeholder.value;
+      opt.textContent = placeholder.label;
+      select.appendChild(opt);
+    }
+    values.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = v;
+      select.appendChild(opt);
+    });
+    if ([...select.options].some(o => o.value === current)) select.value = current;
+  }
+
+  function buildYearOptions(){
+    const values = [];
+    for (let y = 2010; y >= 1965; y--) values.push(String(y));
+    fillSelect(el.year, values, { value: 'ANY', label: 'Any' });
+  }
+
+  function refreshCourses(){
+    const institute = el.institute.value;
+    if (!institute){
+      el.course.disabled = true;
+      fillSelect(el.course, [], { value: 'ANY', label: 'All' });
+      return;
+    }
+    el.course.disabled = false;
+    const courses = uniqueSorted(state.rows.filter(r => r.institute === institute).map(r => r.course));
+    fillSelect(el.course, courses, { value: 'ANY', label: 'All' });
+  }
+
+  function refreshSubjects(){
+    const institute = el.institute.value;
+    if (!institute){
+      el.subject.disabled = true;
+      fillSelect(el.subject, [], { value: 'ANY', label: 'All' });
+      return;
+    }
+    el.subject.disabled = false;
+    const course = el.course.value;
+    const pool = state.rows.filter(r =>
+      r.institute === institute && (course === 'ANY' || r.course === course) && !r.isWildcardSubject
+    );
+    fillSelect(el.subject, uniqueSorted(pool.map(r => r.subject)), { value: 'ANY', label: 'All' });
+  }
+
+  function refreshTeachers(){
+    const institute = el.institute.value;
+    if (!institute){
+      el.teacher.disabled = true;
+      fillSelect(el.teacher, [], { value: '', label: 'Select an institute first…' });
+      return;
+    }
+    el.teacher.disabled = false;
+    const course = el.course.value;
+    const subject = el.subject.value;
+    const year = el.year.value === 'ANY' ? null : parseInt(el.year.value, 10);
+
+    const pool = state.rows.filter(r => {
+      if (r.institute !== institute) return false;
+      if (course !== 'ANY' && r.course !== course) return false;
+      if (subject !== 'ANY' && !r.isWildcardSubject && r.subject !== subject) return false;
+      if (year !== null && r.startYear && r.endYear && (year < r.startYear || year > r.endYear)) return false;
+      return true;
+    });
+
+    fillSelect(el.teacher, uniqueSorted(pool.map(r => r.teacher)), { value: '', label: 'Select a teacher…' });
+  }
+
+  el.institute.addEventListener('change', () => { refreshCourses(); refreshSubjects(); refreshTeachers(); });
+  el.course.addEventListener('change', () => { refreshSubjects(); refreshTeachers(); });
+  el.subject.addEventListener('change', refreshTeachers);
+  el.year.addEventListener('change', refreshTeachers);
+
+  el.message.addEventListener('input', () => {
+    const words = el.message.value.trim().split(/\s+/).filter(Boolean);
+    el.wordCount.textContent = `${words.length} word${words.length===1?'':'s'}`;
+  });
+
+  function showBanner(kind, text){
+    el.banner.className = `banner show ${kind}`;
+    el.banner.textContent = text;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function hideBanner(){ el.banner.className = 'banner'; }
+
+  function validate(){
+    const errors = [];
+    if (!el.institute.value) errors.push('institute');
+    if (!el.teacher.value) errors.push('teacher');
+    const words = el.message.value.trim().split(/\s+/).filter(Boolean);
+    if (words.length < 5 || words.length > 50) errors.push('message (5–50 words)');
+    const name = el.name.value.trim();
+    if (name.length < 5 || name.length > 60) errors.push('name (5–60 characters)');
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRe.test(el.email.value.trim())) errors.push('email');
+    return errors;
+  }
+
+  function isWildcard(subject){
+    const s = (subject || '').trim();
+    if (!s) return true;
+    if (s.toUpperCase() === 'ALL') return true;
+    if (!/[a-zA-Z0-9]/.test(s)) return true; // guards against stray punctuation-only values
+    return false;
+  }
+
+  async function loadMasterData(){
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getMasterData`);
+      const data = await res.json();
+      if (data.status !== 'success') throw new Error(data.message || 'Could not load teacher data.');
+      state.rows = data.rows.map(r => ({ ...r, isWildcardSubject: isWildcard(r.subject) }));
+      fillSelect(el.institute, uniqueSorted(state.rows.map(r => r.institute)), { value: '', label: 'Choose your institute…' });
+    } catch (err) {
+      showBanner('error', 'Could not load teacher data. Please refresh the page or try again shortly.');
+    }
+  }
+
+  function truncate(text, max){
+    if (text.length <= max) return { short: text, needsMore: false };
+    return { short: text.slice(0, max).trim() + '…', needsMore: true };
+  }
+
+  function renderRecent(messages){
+    if (!messages || messages.length === 0){
+      el.recentList.innerHTML = '<div class="recent-empty">No approved notes yet — be the first to share one below.</div>';
+      return;
+    }
+    el.recentList.innerHTML = '';
+    messages.forEach((m, i) => {
+      const row = document.createElement('div');
+      row.className = 'msg-row';
+      const { short, needsMore } = truncate(m.message, 140);
+      row.innerHTML = `
+        <div class="msg-num">${i + 1}.</div>
+        <div class="msg-body">
+          ${m.teacher ? `<span class="msg-teacher">${escapeHtml(m.teacher)}:</span>` : ''}
+          <span class="msg-text">${escapeHtml(short)}</span>
+          ${needsMore ? `<button type="button" class="read-more">read more…</button>` : ''}
+        </div>`;
+      if (needsMore){
+        row.querySelector('.read-more').addEventListener('click', function(){
+          row.querySelector('.msg-text').textContent = m.message;
+          this.remove();
+        });
+      }
+      el.recentList.appendChild(row);
+    });
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  async function loadRecent(){
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getApproved`);
+      const data = await res.json();
+      if (data.status !== 'success') throw new Error(data.message);
+      renderRecent(data.messages);
+    } catch (err) {
+      el.recentList.innerHTML = '<div class="recent-empty">Could not load recent notes right now.</div>';
+    }
+  }
+
+  el.form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideBanner();
+    const errors = validate();
+    if (errors.length){
+      showBanner('error', `Please check: ${errors.join(', ')}.`);
+      return;
+    }
+    el.submitBtn.disabled = true;
+    el.submitBtn.textContent = 'Sending…';
+
+    const payload = {
+      institute: el.institute.value,
+      course: el.course.value,
+      subject: el.subject.value,
+      year: el.year.value,
+      teacher: el.teacher.value,
+      message: el.message.value.trim(),
+      name: el.name.value.trim(),
+      email: el.email.value.trim(),
+    };
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (data.status === 'success'){
+        showBanner('success', data.message || 'Your thank-you note has been delivered!');
+        el.teacher.value = '';
+        el.header.classList.remove('stamped');
+        void el.header.offsetWidth;
+        el.header.classList.add('stamped');
+      } else if (data.status === 'duplicate'){
+        showBanner('duplicate', data.message || 'You already sent this teacher a note.');
+      } else {
+        showBanner('error', data.message || 'Something went wrong. Please try again.');
+      }
+    } catch (err) {
+      showBanner('error', 'Could not reach the server. Please check your connection and try again.');
+    } finally {
+      el.submitBtn.disabled = false;
+      el.submitBtn.textContent = 'Send Thank-You Note';
+    }
+  });
+
+  buildYearOptions();
+  loadMasterData();
+  loadRecent();
+</script>
+</body>
+</html>
