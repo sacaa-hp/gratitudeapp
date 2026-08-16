@@ -84,6 +84,13 @@
     background: #fffdf6;
     box-shadow: 0 0 0 2px var(--gold), 0 4px 14px rgba(0,0,0,0.35);
   }
+  .header-rose{
+    position: absolute;
+    top: 8px; right: 14px;
+    width: 26px; height: 26px;
+    opacity: 0.8;
+    pointer-events: none;
+  }
   .hero-text{ min-width: 0; }
   .eyebrow-gold{
     font-family:'IBM Plex Mono', monospace;
@@ -272,6 +279,22 @@
     max-width: 520px; margin: 22px auto 0; text-align:center; font-size: 12px;
     color: var(--ink-soft); font-family:'IBM Plex Mono', monospace;
   }
+  .footer-contact{
+    max-width: 520px; margin: 4px auto 0; text-align:center;
+    font-family:'IBM Plex Mono', monospace; font-size: 12px;
+    color: var(--ink-soft); opacity: 0.85;
+  }
+  .visitor-line{
+    max-width: 520px; margin: 18px auto 0; text-align:center;
+    font-family:'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-soft);
+  }
+  .message-counter{
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin: 2px 0 18px;
+  }
 
   /* ================= CELEBRATION ================= */
   .crest-wrap.celebrate .crest-glow{
@@ -291,23 +314,47 @@
     60%{ transform: scale(0.98); }
     100%{ transform: scale(1); }
   }
-  #confettiLayer{
-    position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 999;
+
+  /* Elegant delivery animation: a rose is gathered into an envelope, which
+     then seals and sends — replaces any confetti-style effect on purpose,
+     to keep the moment restrained and in keeping with an academic tone. */
+  #deliveryAnim{
+    position: fixed;
+    top: 70px; left: 50%;
+    width: 120px; height: 90px;
+    margin-left: -60px;
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0;
   }
-  .confetti-piece{
-    position: absolute;
-    top: -20px;
-    width: 8px; height: 14px;
-    opacity: 0.95;
-    animation-name: confetti-fall;
-    animation-timing-function: cubic-bezier(0.35,0.0,0.65,1);
-    animation-fill-mode: forwards;
+  #deliveryAnim .rose-group{ transform-origin: 60px 40px; }
+  #deliveryAnim .envelope-group{ opacity: 0; transform-origin: 60px 54px; }
+  #deliveryAnim #envFlapClosed{ opacity: 0; }
+  #deliveryAnim.play{ animation: delivery-visible 2.3s steps(1) forwards; }
+  #deliveryAnim.play .rose-group{ animation: rose-gather 1.05s ease-in forwards; }
+  #deliveryAnim.play .envelope-group{
+    animation: envelope-appear 0.4s ease-out 0.65s forwards,
+               envelope-fly 0.95s ease-in 1.3s forwards;
   }
-  @keyframes confetti-fall{
-    0%{ transform: translateY(0) rotate(0deg); opacity: 1; }
-    85%{ opacity: 1; }
-    100%{ transform: translateY(105vh) rotate(540deg); opacity: 0; }
+  #deliveryAnim.play #envFlapOpen{ animation: flap-hide 0.01s linear 1.05s forwards; }
+  #deliveryAnim.play #envFlapClosed{ animation: flap-show 0.01s linear 1.05s forwards; }
+  @keyframes delivery-visible{ 0%{ opacity: 1; } 99%{ opacity: 1; } 100%{ opacity: 0; } }
+  @keyframes rose-gather{
+    0%{ transform: translateY(0) scale(1); opacity: 1; }
+    70%{ transform: translateY(12px) scale(0.55); opacity: 1; }
+    100%{ transform: translateY(16px) scale(0.28); opacity: 0; }
   }
+  @keyframes envelope-appear{
+    0%{ opacity: 0; transform: scale(0.92); }
+    100%{ opacity: 1; transform: scale(1); }
+  }
+  @keyframes envelope-fly{
+    0%{ transform: translate(0,0) rotate(0deg); opacity: 1; }
+    100%{ transform: translate(64px, -56px) rotate(16deg); opacity: 0; }
+  }
+  @keyframes flap-hide{ to{ opacity: 0; } }
+  @keyframes flap-show{ to{ opacity: 1; } }
+
   @media (prefers-reduced-motion: reduce){
     .crest-wrap.celebrate .crest-glow, .crest-wrap.celebrate img{ animation: none; }
     button.submit{ transition:none; }
@@ -326,6 +373,26 @@
       <h1>With Gratitude, Always</h1>
       <p class="tagline" id="tagline">A tribute to the halls that shaped us, and the teachers who lit the way.</p>
     </div>
+    <svg class="header-rose" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M20 34 L20 18" stroke="rgba(255,255,255,0.35)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M20 18 Q10 20 13 10 Q20 4 20 14 Q20 4 27 10 Q30 20 20 18 Z" fill="none" stroke="rgba(236,206,124,0.6)" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M14 26 Q8 28 10 24" stroke="rgba(255,255,255,0.3)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div id="deliveryAnim" aria-hidden="true">
+    <svg viewBox="0 0 120 90" width="120" height="90">
+      <g class="rose-group">
+        <path d="M60 68 L60 42" stroke="#3b6e4e" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M60 42 Q42 46 46 32 Q56 22 60 33 Q64 22 74 32 Q78 46 60 42 Z" fill="none" stroke="#a8433a" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="60" cy="33" r="4" fill="none" stroke="#a8433a" stroke-width="1.4"/>
+      </g>
+      <g class="envelope-group">
+        <rect x="32" y="36" width="56" height="38" rx="3" fill="#fffdf6" stroke="#16233d" stroke-width="2"/>
+        <path id="envFlapOpen" d="M32 36 L60 58 L88 36" fill="none" stroke="#16233d" stroke-width="2"/>
+        <path id="envFlapClosed" d="M32 36 L60 54 L88 36 L88 74 L32 74 Z" fill="#fffdf6" stroke="#16233d" stroke-width="2"/>
+      </g>
+    </svg>
   </div>
 
   <div class="wrap">
@@ -342,6 +409,8 @@
         <div class="recent-loading">Loading recent notes of thanks…</div>
       </div>
     </section>
+
+    <div id="messageCounter" class="message-counter" style="display:none;"></div>
 
     <form class="card" id="gratitudeForm" novalidate>
 
@@ -405,17 +474,17 @@
       <button type="submit" class="submit" id="submitBtn">Send Thank-You Note</button>
     </form>
 
+    <div id="visitorLine" class="visitor-line" style="display:none;">Visitor count: <span id="visitorCount">0</span></div>
     <footer>Delivered straight to the teacher's message board — no account needed.</footer>
+    <div class="footer-contact">Contact: Neil Rodrigues (sacaa.hp@gmail.com)</div>
   </div>
-
-  <div id="confettiLayer"></div>
 
 <script>
   // ---- CONFIGURATION -------------------------------------------------------
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz9CUqzVretyGZmEZAu8emBpwyJvX48j79IUx1J4dw1L-BxoweFvtVm0-QxRCS_Tu1m/exec";
   // ---------------------------------------------------------------------------
 
-  const state = { rows: [] }; // {institute, course, subject, startYear, endYear, teacher, isWildcardSubject}
+  const state = { rows: [], visitorCount: null, visitorCountVisible: false }; // {institute, course, subject, startYear, endYear, teacher, isWildcardSubject}
 
   const el = {
     institute: document.getElementById('institute'),
@@ -433,9 +502,12 @@
     header: document.getElementById('header'),
     crestWrap: document.getElementById('crestWrap'),
     recentList: document.getElementById('recentList'),
-    confettiLayer: document.getElementById('confettiLayer'),
+    deliveryAnim: document.getElementById('deliveryAnim'),
     tagline: document.getElementById('tagline'),
     scrollHint: document.getElementById('scrollHint'),
+    messageCounter: document.getElementById('messageCounter'),
+    visitorLine: document.getElementById('visitorLine'),
+    visitorCount: document.getElementById('visitorCount'),
   };
 
   el.scrollHint.addEventListener('click', () => {
@@ -619,8 +691,10 @@
     }
   }
 
-  // ---- Celebration: confetti burst + crest glow, purely visual, no functional effect ----
-  const CONFETTI_COLORS = ['#c9a227', '#6d2130', '#16233d', '#ecce7c', '#fffcf5'];
+  // ---- Celebration: crest glow + an elegant rose-into-envelope delivery
+  // animation, purely visual, no functional effect. Intentionally restrained
+  // rather than a confetti-style effect, to keep the moment in keeping with
+  // an academic tone. ----
   function celebrate(){
     el.crestWrap.classList.remove('celebrate');
     void el.crestWrap.offsetWidth;
@@ -629,25 +703,10 @@
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) return;
 
-    const pieceCount = 46;
-    const frag = document.createDocumentFragment();
-    for (let i = 0; i < pieceCount; i++){
-      const piece = document.createElement('div');
-      piece.className = 'confetti-piece';
-      const left = Math.random() * 100;
-      const duration = 1.8 + Math.random() * 1.4;
-      const delay = Math.random() * 0.35;
-      const color = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
-      const rotate = Math.random() > 0.5 ? '50%' : '2px';
-      piece.style.left = `${left}vw`;
-      piece.style.background = color;
-      piece.style.borderRadius = rotate;
-      piece.style.animationDuration = `${duration}s`;
-      piece.style.animationDelay = `${delay}s`;
-      frag.appendChild(piece);
-    }
-    el.confettiLayer.appendChild(frag);
-    setTimeout(() => { el.confettiLayer.innerHTML = ''; }, 3400);
+    el.deliveryAnim.classList.remove('play');
+    void el.deliveryAnim.offsetWidth;
+    el.deliveryAnim.classList.add('play');
+    setTimeout(() => { el.deliveryAnim.classList.remove('play'); }, 2400);
   }
 
   el.form.addEventListener('submit', async (e) => {
@@ -703,11 +762,55 @@
     try {
       const res = await fetch(`${SCRIPT_URL}?action=getConfig`);
       const data = await res.json();
-      if (data.status === 'success' && data.eventMessage){
-        el.tagline.textContent = data.eventMessage;
+      if (data.status === 'success'){
+        if (data.eventMessage) el.tagline.textContent = data.eventMessage;
+        state.visitorCountVisible = !!data.visitorCountVisible;
+        maybeShowVisitorCount();
+        if (data.messageCountVisible) loadMessageCount();
       }
     } catch (err) {
       // Keep the default static tagline already in the markup — non-critical.
+    }
+  }
+
+  // ---- Revision 2: visitor counter (increments on every visit, shown only
+  // if the admin has enabled visibility) ----
+  function maybeShowVisitorCount(){
+    if (state.visitorCountVisible && state.visitorCount !== null){
+      el.visitorCount.textContent = state.visitorCount.toLocaleString();
+      el.visitorLine.style.display = '';
+    }
+  }
+
+  async function recordVisit(){
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'recordVisit' }),
+      });
+      const data = await res.json();
+      if (data.status === 'success'){
+        state.visitorCount = data.count;
+        maybeShowVisitorCount();
+      }
+    } catch (err) {
+      // Non-critical — the visitor line simply stays hidden.
+    }
+  }
+
+  // ---- Revision 2: message counter (total messages in MessageStore, shown
+  // only if the admin has enabled visibility) ----
+  async function loadMessageCount(){
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getMessageCount`);
+      const data = await res.json();
+      if (data.status === 'success'){
+        el.messageCounter.textContent = `${data.count.toLocaleString()} messages posted. Post yours now!`;
+        el.messageCounter.style.display = '';
+      }
+    } catch (err) {
+      // Non-critical — the message counter simply stays hidden.
     }
   }
 
@@ -715,6 +818,7 @@
   loadMasterData();
   loadRecent();
   loadConfig();
+  recordVisit();
 </script>
 </body>
 </html>

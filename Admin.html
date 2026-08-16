@@ -127,6 +127,20 @@
     margin: 5px 0 12px; font-family:'IBM Plex Mono', monospace;
   }
 
+  .checkbox-row{
+    display:flex; align-items:center; gap: 8px; margin-bottom: 10px; font-size: 13.5px; color: var(--ink);
+  }
+  .checkbox-row:last-child{ margin-bottom: 0; }
+  .checkbox-row input[type=checkbox]{
+    width: 16px; height: 16px; accent-color: var(--navy); cursor: pointer;
+  }
+  .checkbox-row label{ cursor: pointer; }
+
+  .footer-contact{
+    max-width: 780px; margin: 20px auto 0; text-align:center;
+    font-family:'IBM Plex Mono', monospace; font-size: 12px; color: var(--ink-soft); opacity: 0.85;
+  }
+
   @media (max-width: 640px){
     table, thead, tbody, tr{ display:block; }
     thead{ display:none; }
@@ -181,7 +195,23 @@
       </div>
       <button type="button" class="btn btn-primary" id="postConfigBtn">Post</button>
     </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Display Settings</h2>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="visitorCountVisible" />
+        <label for="visitorCountVisible">Visitor Count Visible</label>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="messageCountVisible" />
+        <label for="messageCountVisible">Message Count Visible</label>
+      </div>
+    </section>
   </div>
+
+  <div class="footer-contact">Contact: Neil Rodrigues (sacaa.hp@gmail.com)</div>
 
 <script>
   // ---- CONFIGURATION -------------------------------------------------------
@@ -196,6 +226,8 @@
     eventMessageInput: document.getElementById('eventMessageInput'),
     eventWordCount: document.getElementById('eventWordCount'),
     postConfigBtn: document.getElementById('postConfigBtn'),
+    visitorCountVisible: document.getElementById('visitorCountVisible'),
+    messageCountVisible: document.getElementById('messageCountVisible'),
   };
 
   function showBanner(kind, text){
@@ -329,6 +361,8 @@
       if (data.status === 'success'){
         el.eventMessageInput.value = data.eventMessage || '';
         el.eventMessageInput.dispatchEvent(new Event('input'));
+        el.visitorCountVisible.checked = !!data.visitorCountVisible;
+        el.messageCountVisible.checked = !!data.messageCountVisible;
       } else {
         showBanner('error', data.message || 'Could not load the event message.');
       }
@@ -336,6 +370,31 @@
       showBanner('error', 'Could not reach the server. Please refresh and try again.');
     }
   }
+
+  async function saveVisibility(){
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'updateVisibility',
+          visitorCountVisible: el.visitorCountVisible.checked,
+          messageCountVisible: el.messageCountVisible.checked,
+        }),
+      });
+      const data = await res.json();
+      if (data.status === 'success'){
+        showBanner('success', data.message || 'Display settings updated.');
+      } else {
+        showBanner('error', data.message || 'Could not update display settings.');
+      }
+    } catch (err) {
+      showBanner('error', 'Could not reach the server. Please try again.');
+    }
+  }
+
+  el.visitorCountVisible.addEventListener('change', saveVisibility);
+  el.messageCountVisible.addEventListener('change', saveVisibility);
 
   el.postConfigBtn.addEventListener('click', async () => {
     const value = el.eventMessageInput.value.trim();
