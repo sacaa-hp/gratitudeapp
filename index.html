@@ -86,10 +86,11 @@
   }
   .header-rose{
     position: absolute;
-    top: 8px; right: 14px;
-    width: 26px; height: 26px;
-    opacity: 0.8;
+    top: 6px; right: 14px;
+    width: 40px; height: 40px;
+    opacity: 1;
     pointer-events: none;
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,0.5));
   }
   .hero-text{ min-width: 0; }
   .eyebrow-gold{
@@ -315,14 +316,32 @@
     100%{ transform: scale(1); }
   }
 
-  /* Elegant delivery animation: a rose is gathered into an envelope, which
-     then seals and sends — replaces any confetti-style effect on purpose,
-     to keep the moment restrained and in keeping with an academic tone. */
+  /* Confetti burst, in the crest's own palette */
+  #confettiLayer{
+    position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 998;
+  }
+  .confetti-piece{
+    position: absolute;
+    top: -20px;
+    width: 8px; height: 14px;
+    opacity: 0.95;
+    animation-name: confetti-fall;
+    animation-timing-function: cubic-bezier(0.35,0.0,0.65,1);
+    animation-fill-mode: forwards;
+  }
+  @keyframes confetti-fall{
+    0%{ transform: translateY(0) rotate(0deg); opacity: 1; }
+    85%{ opacity: 1; }
+    100%{ transform: translateY(105vh) rotate(540deg); opacity: 0; }
+  }
+
+  /* Delivery animation: starting at the submit button, a rose is gathered
+     into an envelope, the flap seals, then the envelope becomes a paper
+     plane that flies off in an arc, shrinking away into the distance. */
   #deliveryAnim{
     position: fixed;
-    top: 70px; left: 50%;
+    left: 0; top: 0;
     width: 120px; height: 90px;
-    margin-left: -60px;
     pointer-events: none;
     z-index: 999;
     opacity: 0;
@@ -330,14 +349,14 @@
   #deliveryAnim .rose-group{ transform-origin: 60px 40px; }
   #deliveryAnim .envelope-group{ opacity: 0; transform-origin: 60px 54px; }
   #deliveryAnim #envFlapClosed{ opacity: 0; }
-  #deliveryAnim.play{ animation: delivery-visible 2.3s steps(1) forwards; }
-  #deliveryAnim.play .rose-group{ animation: rose-gather 1.05s ease-in forwards; }
+  #deliveryAnim.play{ animation: delivery-visible 1.45s steps(1) forwards; }
+  #deliveryAnim.play .rose-group{ animation: rose-gather 1.0s ease-in forwards; }
   #deliveryAnim.play .envelope-group{
-    animation: envelope-appear 0.4s ease-out 0.65s forwards,
-               envelope-fly 0.95s ease-in 1.3s forwards;
+    animation: envelope-appear 0.35s ease-out 0.6s forwards,
+               envelope-vanish 0.3s ease-in 1.05s forwards;
   }
-  #deliveryAnim.play #envFlapOpen{ animation: flap-hide 0.01s linear 1.05s forwards; }
-  #deliveryAnim.play #envFlapClosed{ animation: flap-show 0.01s linear 1.05s forwards; }
+  #deliveryAnim.play #envFlapOpen{ animation: flap-hide 0.01s linear 0.95s forwards; }
+  #deliveryAnim.play #envFlapClosed{ animation: flap-show 0.01s linear 0.95s forwards; }
   @keyframes delivery-visible{ 0%{ opacity: 1; } 99%{ opacity: 1; } 100%{ opacity: 0; } }
   @keyframes rose-gather{
     0%{ transform: translateY(0) scale(1); opacity: 1; }
@@ -348,12 +367,36 @@
     0%{ opacity: 0; transform: scale(0.92); }
     100%{ opacity: 1; transform: scale(1); }
   }
-  @keyframes envelope-fly{
-    0%{ transform: translate(0,0) rotate(0deg); opacity: 1; }
-    100%{ transform: translate(64px, -56px) rotate(16deg); opacity: 0; }
+  @keyframes envelope-vanish{
+    0%{ opacity: 1; transform: scale(1); }
+    100%{ opacity: 0; transform: scale(0.85); }
   }
   @keyframes flap-hide{ to{ opacity: 0; } }
   @keyframes flap-show{ to{ opacity: 1; } }
+
+  /* The envelope "becomes" this paper plane, which flies its own arc,
+     shrinking and fading as it recedes into the distance. */
+  #paperPlane{
+    position: fixed;
+    left: 0; top: 0;
+    width: 30px; height: 30px;
+    margin-left: -15px; margin-top: -15px;
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0;
+  }
+  #paperPlane.play{
+    animation: plane-fly 1.5s ease-in forwards;
+    animation-delay: 0.95s;
+    offset-path: path('M0,0 Q55,-90 30,-210 Q20,-260 -10,-300');
+    offset-rotate: auto 90deg;
+  }
+  @keyframes plane-fly{
+    0%{ offset-distance: 0%; opacity: 0; transform: scale(0.9); }
+    10%{ opacity: 1; }
+    75%{ opacity: 1; }
+    100%{ offset-distance: 100%; opacity: 0; transform: scale(0.12); }
+  }
 
   @media (prefers-reduced-motion: reduce){
     .crest-wrap.celebrate .crest-glow, .crest-wrap.celebrate img{ animation: none; }
@@ -374,14 +417,30 @@
       <p class="tagline" id="tagline">A tribute to the halls that shaped us, and the teachers who lit the way.</p>
     </div>
     <svg class="header-rose" viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M20 34 L20 18" stroke="rgba(255,255,255,0.35)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <path d="M20 18 Q10 20 13 10 Q20 4 20 14 Q20 4 27 10 Q30 20 20 18 Z" fill="none" stroke="rgba(236,206,124,0.6)" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M14 26 Q8 28 10 24" stroke="rgba(255,255,255,0.3)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M20 34 C19 28 18 22 20 16" stroke="#3b6e4e" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M18 26 C13 24 11 20 14 17 C17 20 18 24 18 26 Z" fill="rgba(59,110,78,0.55)" stroke="#3b6e4e" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M15 19 L18 25" stroke="#3b6e4e" stroke-width="0.9" opacity="0.6"/>
+
+      <g fill="rgba(168,67,58,0.32)" stroke="#ecce7c" stroke-width="1.3" stroke-linejoin="round">
+        <path d="M20 13 C15 11 14 6 20 3 C26 6 25 11 20 13 Z"/>
+        <path d="M20 13 C15 11 14 6 20 3 C26 6 25 11 20 13 Z" transform="rotate(72 20 13)"/>
+        <path d="M20 13 C15 11 14 6 20 3 C26 6 25 11 20 13 Z" transform="rotate(144 20 13)"/>
+        <path d="M20 13 C15 11 14 6 20 3 C26 6 25 11 20 13 Z" transform="rotate(216 20 13)"/>
+        <path d="M20 13 C15 11 14 6 20 3 C26 6 25 11 20 13 Z" transform="rotate(288 20 13)"/>
+      </g>
+      <g fill="rgba(140,40,35,0.55)" stroke="#ecce7c" stroke-width="1.1" stroke-linejoin="round">
+        <path d="M20 13 C17 12 16 9 20 7 C24 9 23 12 20 13 Z" transform="rotate(36 20 13)"/>
+        <path d="M20 13 C17 12 16 9 20 7 C24 9 23 12 20 13 Z" transform="rotate(108 20 13)"/>
+        <path d="M20 13 C17 12 16 9 20 7 C24 9 23 12 20 13 Z" transform="rotate(180 20 13)"/>
+        <path d="M20 13 C17 12 16 9 20 7 C24 9 23 12 20 13 Z" transform="rotate(252 20 13)"/>
+        <path d="M20 13 C17 12 16 9 20 7 C24 9 23 12 20 13 Z" transform="rotate(324 20 13)"/>
+      </g>
+      <circle cx="20" cy="13" r="1.9" fill="#a8433a" stroke="#ecce7c" stroke-width="0.8"/>
     </svg>
   </div>
 
   <div id="deliveryAnim" aria-hidden="true">
-    <svg viewBox="0 0 120 90" width="120" height="90">
+    <svg viewBox="0 0 120 90" width="120" height="90" style="overflow: visible;">
       <g class="rose-group">
         <path d="M60 68 L60 42" stroke="#3b6e4e" stroke-width="2" fill="none" stroke-linecap="round"/>
         <path d="M60 42 Q42 46 46 32 Q56 22 60 33 Q64 22 74 32 Q78 46 60 42 Z" fill="none" stroke="#a8433a" stroke-width="2" stroke-linejoin="round"/>
@@ -394,6 +453,15 @@
       </g>
     </svg>
   </div>
+
+  <div id="paperPlane" aria-hidden="true">
+    <svg viewBox="0 0 32 32" width="30" height="30">
+      <path d="M3 15 L29 3 L19 16 L29 29 L15 19 Z" fill="#fffdf6" stroke="#16233d" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M19 16 L3 15" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div id="confettiLayer"></div>
 
   <div class="wrap">
 
@@ -475,7 +543,7 @@
     </form>
 
     <div id="visitorLine" class="visitor-line" style="display:none;">Visitor count: <span id="visitorCount">0</span></div>
-    <footer>Delivered straight to the teacher's message board — no account needed.</footer>
+    <footer>An initiative by St Aloysius School Alumni Association</footer>
     <div class="footer-contact">Contact: Neil Rodrigues (sacaa.hp@gmail.com)</div>
   </div>
 
@@ -503,6 +571,8 @@
     crestWrap: document.getElementById('crestWrap'),
     recentList: document.getElementById('recentList'),
     deliveryAnim: document.getElementById('deliveryAnim'),
+    paperPlane: document.getElementById('paperPlane'),
+    confettiLayer: document.getElementById('confettiLayer'),
     tagline: document.getElementById('tagline'),
     scrollHint: document.getElementById('scrollHint'),
     messageCounter: document.getElementById('messageCounter'),
@@ -691,10 +761,33 @@
     }
   }
 
-  // ---- Celebration: crest glow + an elegant rose-into-envelope delivery
-  // animation, purely visual, no functional effect. Intentionally restrained
-  // rather than a confetti-style effect, to keep the moment in keeping with
-  // an academic tone. ----
+  // ---- Celebration: crest glow, a confetti burst, and a rose-into-envelope
+  // delivery animation that starts at the submit button, becomes a paper
+  // plane, and flies off in an arc — purely visual, no functional effect. ----
+  const CONFETTI_COLORS = ['#c9a227', '#6d2130', '#16233d', '#ecce7c', '#fffcf5'];
+
+  function spawnConfetti(){
+    const pieceCount = 46;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < pieceCount; i++){
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      const left = Math.random() * 100;
+      const duration = 1.8 + Math.random() * 1.4;
+      const delay = Math.random() * 0.35;
+      const color = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+      const rotate = Math.random() > 0.5 ? '50%' : '2px';
+      piece.style.left = `${left}vw`;
+      piece.style.background = color;
+      piece.style.borderRadius = rotate;
+      piece.style.animationDuration = `${duration}s`;
+      piece.style.animationDelay = `${delay}s`;
+      frag.appendChild(piece);
+    }
+    el.confettiLayer.appendChild(frag);
+    setTimeout(() => { el.confettiLayer.innerHTML = ''; }, 3400);
+  }
+
   function celebrate(){
     el.crestWrap.classList.remove('celebrate');
     void el.crestWrap.offsetWidth;
@@ -703,10 +796,29 @@
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) return;
 
+    spawnConfetti();
+
+    // Anchor the rose/envelope/paper-plane sequence to the submit button itself.
+    const rect = el.submitBtn.getBoundingClientRect();
+    const originX = rect.left + rect.width / 2;
+    const originY = rect.top;
+
+    el.deliveryAnim.style.left = `${originX - 60}px`;
+    el.deliveryAnim.style.top = `${originY - 80}px`;
     el.deliveryAnim.classList.remove('play');
     void el.deliveryAnim.offsetWidth;
     el.deliveryAnim.classList.add('play');
-    setTimeout(() => { el.deliveryAnim.classList.remove('play'); }, 2400);
+
+    el.paperPlane.style.left = `${originX}px`;
+    el.paperPlane.style.top = `${originY - 44}px`;
+    el.paperPlane.classList.remove('play');
+    void el.paperPlane.offsetWidth;
+    el.paperPlane.classList.add('play');
+
+    setTimeout(() => {
+      el.deliveryAnim.classList.remove('play');
+      el.paperPlane.classList.remove('play');
+    }, 2700);
   }
 
   el.form.addEventListener('submit', async (e) => {
