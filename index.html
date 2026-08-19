@@ -86,8 +86,8 @@
   }
   .header-rose{
     position: absolute;
-    top: 6px; right: 14px;
-    width: 40px; height: 40px;
+    top: 6px; right: 12px;
+    width: 46px; height: 46px;
     opacity: 1;
     pointer-events: none;
     filter: drop-shadow(0 1px 3px rgba(0,0,0,0.5));
@@ -796,8 +796,6 @@
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) return;
 
-    spawnConfetti();
-
     // Anchor the rose/envelope/paper-plane sequence to the submit button itself.
     const rect = el.submitBtn.getBoundingClientRect();
     const originX = rect.left + rect.width / 2;
@@ -814,6 +812,9 @@
     el.paperPlane.classList.remove('play');
     void el.paperPlane.offsetWidth;
     el.paperPlane.classList.add('play');
+
+    // The rose/envelope gets a head start; confetti follows shortly after.
+    setTimeout(spawnConfetti, 450);
 
     setTimeout(() => {
       el.deliveryAnim.classList.remove('play');
@@ -852,7 +853,7 @@
       const data = await res.json();
 
       if (data.status === 'success'){
-        showBanner('success', data.message || 'Your thank-you note has been delivered!');
+        showBanner('success', data.message || 'Your note has been submitted and will be delivered shortly.');
         el.teacher.value = '';
         celebrate();
       } else if (data.status === 'duplicate'){
